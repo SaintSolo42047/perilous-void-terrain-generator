@@ -6,8 +6,8 @@
   <title>Perilous Void - Planet Terrain Generator</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    .grid { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; background: #111827; padding: 2px; max-width: 100%; }
-    .cell { width: 100%; aspect-ratio: 1/1; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; color: #fff; text-shadow: 0 0 3px #000; }
+    .grid { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; background: #111827; padding: 2px; }
+    .cell { width: 100%; aspect-ratio: 1/1; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; color: white; text-shadow: 0 0 4px black; }
   </style>
 </head>
 <body class="bg-zinc-950 text-white font-mono p-4">
@@ -57,7 +57,7 @@
     const TILE_NAMES = {D:"Desert",R:"Rocky",M:"Mountain",C:"Canyon",I:"Ice",S:"Snow",W:"Water",F:"Forest",J:"Jungle",P:"Plains",L:"Lava"};
 
     function weightedRandom(tiles, weights) {
-      let total = weights.reduce((a,b)=>a+b,0);
+      let total = weights.reduce((a, b) => a + b, 0);
       let r = Math.random() * total;
       for (let i = 0; i < tiles.length; i++) {
         r -= weights[i];
@@ -66,24 +66,22 @@
       return tiles[0];
     }
 
-    function rollD100() { return Math.floor(Math.random()*100)+1; }
+    function rollD100() { return Math.floor(Math.random() * 100) + 1; }
 
     function generatePlanet() {
       let key = document.getElementById("planetSelect").value;
-      if (key === "random") key = Object.keys(PLANET_TYPES)[Math.floor(Math.random()*Object.keys(PLANET_TYPES).length)];
+      if (key === "random") key = Object.keys(PLANET_TYPES)[Math.floor(Math.random() * Object.keys(PLANET_TYPES).length)];
 
       const p = PLANET_TYPES[key];
-
       const climateRoll = rollD100();
       const climate = climateRoll <= 30 ? "Extreme (hostile)" : climateRoll <= 60 ? "Harsh but survivable" : "Moderate in patches";
 
       const features = ["Massive canyons","Ruined precursor structures","Unstable geology","Dense resource veins","Ancient impact crater","Extreme weather zones","Hidden caves","Volcanic activity","Ice/rock formations"];
-      const feature = features[Math.floor(Math.random()*features.length)];
+      const feature = features[Math.floor(Math.random() * features.length)];
 
       const resources = ["Mineral ore","Precious material","Organic compound","Rare element"];
-      const res = [resources[Math.floor(Math.random()*resources.length)], resources[Math.floor(Math.random()*resources.length)]];
+      const res = [resources[Math.floor(Math.random() * resources.length)], resources[Math.floor(Math.random() * resources.length)]];
 
-      // Build 20x20 grid
       let html = '';
       for (let i = 0; i < 400; i++) {
         const tile = weightedRandom(p.tiles, p.weights);
@@ -91,7 +89,6 @@
         html += `<div class="cell" style="background-color:\( {color}"> \){tile}</div>`;
       }
 
-      // Header
       document.getElementById("header").innerHTML = `
         <div class="text-2xl font-bold mb-2">${p.name}</div>
         <div><span class="text-emerald-400">Climate:</span> ${climate}</div>
@@ -101,7 +98,6 @@
 
       document.getElementById("map").innerHTML = html;
 
-      // Legend
       let legHTML = '';
       Object.keys(p.colors).forEach(t => {
         legHTML += `<div class="flex items-center gap-2"><div class="w-5 h-5 rounded" style="background-color:\( {p.colors[t]}"></div><span> \){t} = ${TILE_NAMES[t]}</span></div>`;
@@ -111,7 +107,6 @@
       document.getElementById("output").classList.remove("hidden");
     }
 
-    // Generate one immediately when page loads
     window.onload = generatePlanet;
   </script>
 </body>
