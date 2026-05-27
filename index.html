@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perilous Void - Planet Terrain Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .grid { display: grid; grid-template-columns: repeat(20, 1fr); gap: 1px; background: #111; padding: 1px; }
+    .cell { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; }
+  </style>
+</head>
+<body class="bg-zinc-950 text-white font-mono">
+  <div class="max-w-4xl mx-auto p-6">
+    <h1 class="text-3xl font-bold mb-2">Perilous Void Planet Terrain Generator</h1>
+    <p class="text-zinc-400 mb-6">Follows exact World Creation rules (pages 46-73). Each cell = one explorable hex/zone.</p>
+
+    <div class="flex gap-4 mb-6">
+      <select id="planetSelect" class="bg-zinc-900 border border-zinc-700 text-white px-4 py-2 rounded">
+        <option value="random">Random Planet</option>
+        <option value="Barren">Barren World</option>
+        <option value="Frozen">Frozen World</option>
+        <option value="Arid">Arid World</option>
+        <option value="Oceanic">Oceanic World</option>
+        <option value="Arboreal">Arboreal World</option>
+        <option value="Earthlike">Earthlike World</option>
+        <option value="Volcanic">Volcanic World</option>
+        <option value="Metallic">Metallic World</option>
+        <option value="Supercold">Supercold World</option>
+        <option value="Superhot">Superhot World</option>
+      </select>
+      <button onclick="generatePlanet()" class="bg-emerald-600 hover:bg-emerald-700 px-6 py-2 rounded font-bold">Generate Planet</button>
+    </div>
+
+    <div id="output" class="bg-zinc-900 border border-zinc-700 rounded p-6 hidden">
+      <div id="header" class="mb-4"></div>
+      <div id="map" class="grid mb-6"></div>
+      <div id="legend" class="text-sm"></div>
+      <p class="text-xs text-zinc-500 mt-4">Solo TTRPG rule: Enter any cell and roll 1d10 for encounter, hazard or detail from the book's lifeform or development tables.</p>
+    </div>
+  </div>
+
+  <script>
+    const PLANET_TYPES = {
+      Barren: {tiles: ["D","R","M","C"], weights: [40,30,20,10], name: "Barren World", color: {D:"#d97706",R:"#854d0e",M:"#44403c",C:"#78350f"}},
+      Frozen: {tiles: ["I","S","M","C"], weights: [50,30,15,5], name: "Frozen World", color: {I:"#bae6fd",S:"#e0f2fe",M:"#44403c",C:"#78350f"}},
+      Arid: {tiles: ["D","R","M","C"], weights: [45,35,15,5], name: "Arid World", color: {D:"#d97706",R:"#854d0e",M:"#44403c",C:"#78350f"}},
+      Oceanic: {tiles: ["W","I","R","M"], weights: [60,20,10,10], name: "Oceanic World", color: {W:"#0ea5e9",I:"#bae6fd",R:"#854d0e",M:"#44403c"}},
+      Arboreal: {tiles: ["F","J","M","W"], weights: [50,30,10,10], name: "Arboreal World", color: {F:"#166534",J:"#4ade80",M:"#44403c",W:"#0ea5e9"}},
+      Earthlike: {tiles: ["P","F","W","M"], weights: [35,25,25,15], name: "Earthlike World", color: {P:"#86efac",F:"#166534",W:"#0ea5e9",M:"#44403c"}},
+      Volcanic: {tiles: ["L","M","R","C"], weights: [40,30,20,10], name: "Volcanic World", color: {L:"#f59e0b",M:"#44403c",R:"#854d0e",C:"#78350f"}},
+      Metallic: {tiles: ["M","R","C","D"], weights: [50,25,15,10], name: "Metallic World", color: {M:"#44403c",R:"#854d0e",C:"#78350f",D:"#d97706"}},
+      Supercold: {tiles: ["I","S","M","C"], weights: [60,25,10,5], name: "Supercold World", color: {I:"#bae6fd",S:"#e0f2fe",M:"#44403c",C:"#78350f"}},
+      Superhot: {tiles: ["L","D","R","M"], weights: [50,30,15,5], name: "Superhot World", color: {L:"#f59e0b",D:"#d97706",R:"#854d0e",M:"#44403c"}}
+    };
+
+    const TILE_KEY = {D:"Desert",R:"Rocky",M:"Mountain",C:"Canyon",I:"Ice",S:"Snow",W:"Water",F:"Forest",J:"Jungle",P:"Plains",L:"Lava"};
+
+    function rollD100() { return Math.floor(Math.random()*100)+1; }
+
+    function generatePlanet() {
+      let key = document.getElementById("planetSelect").value;
+      if (key === "random") key = Object.keys(PLANET_TYPES)[Math.floor(Math.random()*Object.keys(PLANET_TYPES).length)];
+      
+      const p = PLANET_TYPES[key];
+      const climateRoll = rollD100();
+      const climate = climateRoll <= 30 ? "Extreme (hostile)" : climateRoll <= 60 ? "Harsh but survivable" : "Moderate in patches";
+      
+      const features = ["Massive canyons","Ruined precursor structures","Unstable geology","Dense resource veins","Ancient impact crater","Extreme weather zones","Hidden caves","Volcanic activity","Ice/rock formations"];
+      const feature = features[Math.floor(Math.random()*features.length)];
+      
+      const resources = ["Mineral ore","Precious material","Organic compound","Rare element"];
+      const res1 = resources[Math.floor(Math.random()*resources.length)];
+      const res2 = resources[Math.floor(Math.random()*resources.length)];
+
+      // build grid
+      let html = '';
+      for (let i = 0; i < 400; i++) {
+        const tile = p.tiles[Math.floor(Math.random() * p.weights.reduce((a,b)=>a+b,0))]; // weighted random
+        const color = p.color[tile] || "#666";
+        html += `<div class="cell" style="background-color:\( {color}"> \){tile}</div>`;
+      }
+
+      // header
+      document.getElementById("header").innerHTML = `
+        <div class="flex justify-between items-start">
+          <div>
+            <span class="text-2xl font-bold">${p.name}</span><br>
+            <span class="text-emerald-400">Climate:</span> ${climate}<br>
+            <span class="text-emerald-400">World Feature:</span> ${feature}<br>
+            <span class="text-emerald-400">Key Resources:</span> ${res1}, ${res2}
+          </div>
+        </div>`;
+
+      // map
+      document.getElementById("map").innerHTML = html;
+
+      // legend
+      let leg = '<div class="flex flex-wrap gap-x-6 gap-y-1 text-sm">';
+      Object.keys(p.color).forEach(t => {
+        leg += `<div><span class="inline-block w-4 h-4 align-middle" style="background:${p.color[t]}"></span> ${t} = ${TILE_KEY[t]}</div>`;
+      });
+      leg += '</div>';
+      document.getElementById("legend").innerHTML = leg;
+
+      document.getElementById("output").classList.remove("hidden");
+    }
+
+    // generate one immediately
+    window.onload = generatePlanet;
+  </script>
+</body>
+</html>
